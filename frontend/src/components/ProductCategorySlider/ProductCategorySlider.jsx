@@ -3,7 +3,7 @@ import { FiChevronRight, FiShoppingCart, FiMinus, FiPlus } from "react-icons/fi"
 import { useNavigate } from "react-router-dom";
 import phoneImg from "../../assets/phone.webp";
 import "./ProductCategorySlider.css";
-import { PRODUCT_SERVICE_URL, CART_SERVICE_URL } from "../../config/api.config.js";
+import { PRODUCT_SERVICE_URL, CART_SERVICE_URL, apiCall } from "../../config/api.config.js";
 
 function groupByCategory(products) {
   return products.reduce((acc, prod) => {
@@ -23,7 +23,7 @@ export default function ProductCategorySliders() {
   useEffect(() => {
     async function fetchProducts() {
       try {
-        const res = await fetch(`${PRODUCT_SERVICE_URL}/products`, {
+        const res = await apiCall(`${PRODUCT_SERVICE_URL}/products`, {
           method: "GET",
           mode: "cors"
         });
@@ -63,7 +63,7 @@ function ProductSliderRow({ category, products }) {
       if (!username) return setCart({});
       try {
         setCartLoading(true);
-        const res = await fetch(`${CART_SERVICE_URL}/cart/${username}`, { method: "GET" });
+        const res = await apiCall(`${CART_SERVICE_URL}/cart/${username}`, { method: "GET" });
         if (!res.ok) { setCart({}); return; }
         const data = await res.json();
         setCart(Array.isArray(data)
@@ -84,13 +84,13 @@ function ProductSliderRow({ category, products }) {
     }
     setCartLoading(true);
     try {
-      const res = await fetch(`${CART_SERVICE_URL}/cart/add`, {
+      const res = await apiCall(`${CART_SERVICE_URL}/cart/add`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, productId, quantity: 1 })
       });
       if (res.ok) {
-        const resp = await fetch(`${CART_SERVICE_URL}/cart/${username}`);
+        const resp = await apiCall(`${CART_SERVICE_URL}/cart/${username}`);
         const data = await resp.json();
         setCart(Array.isArray(data)
           ? Object.fromEntries(data.map(item => [item.productId, item]))
@@ -108,9 +108,9 @@ function ProductSliderRow({ category, products }) {
       // Remove from cart, revert to add button
       setCartLoading(true);
       try {
-        await fetch(`${CART_SERVICE_URL}/cart/${cartItem.id}`, { method: "DELETE" });
+        await apiCall(`${CART_SERVICE_URL}/cart/${cartItem.id}`, { method: "DELETE" });
         const username = getUsername();
-        const resp = await fetch(`${CART_SERVICE_URL}/cart/${username}`);
+        const resp = await apiCall(`${CART_SERVICE_URL}/cart/${username}`);
         const data = await resp.json();
         setCart(Array.isArray(data)
           ? Object.fromEntries(data.map(item => [item.productId, item]))
@@ -123,13 +123,13 @@ function ProductSliderRow({ category, products }) {
     if (updatedQty < 1) return;
     setCartLoading(true);
     try {
-      await fetch(`${CART_SERVICE_URL}/cart/${cartItem.id}`, {
+      await apiCall(`${CART_SERVICE_URL}/cart/${cartItem.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...cartItem, quantity: updatedQty })
       });
       const username = getUsername();
-      const resp = await fetch(`${CART_SERVICE_URL}/cart/${username}`);
+      const resp = await apiCall(`${CART_SERVICE_URL}/cart/${username}`);
       const data = await resp.json();
       setCart(Array.isArray(data)
         ? Object.fromEntries(data.map(item => [item.productId, item]))

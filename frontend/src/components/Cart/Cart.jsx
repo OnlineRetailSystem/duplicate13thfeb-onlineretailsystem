@@ -4,7 +4,7 @@ import phoneImg from "../../assets/phone.webp";
 import "../Cart/Cart.css";
 import { useNavigate } from "react-router-dom";
 import Swal from 'sweetalert2'; // npm install sweetalert2
-import { CART_SERVICE_URL, PRODUCT_SERVICE_URL } from "../../config/api.config.js";
+import { CART_SERVICE_URL, PRODUCT_SERVICE_URL, apiCall } from "../../config/api.config.js";
 
 function getUsername() {
   return localStorage.getItem("username");
@@ -23,7 +23,7 @@ export default function Cart() {
       if (!username) return setLoading(false);
       setLoading(true);
       try {
-        const res = await fetch(`${CART_SERVICE_URL}/cart/${username}`);
+        const res = await apiCall(`${CART_SERVICE_URL}/cart/${username}`);
         const data = await res.json();
         setCartItems(Array.isArray(data) ? data : []);
       } finally {
@@ -37,7 +37,7 @@ export default function Cart() {
     async function fetchProductsForCart() {
       const ids = Array.from(new Set(cartItems.map(item => item.productId)));
       if (ids.length === 0) return setProducts({});
-      const res = await fetch(`${PRODUCT_SERVICE_URL}/products`);
+      const res = await apiCall(`${PRODUCT_SERVICE_URL}/products`);
       const data = await res.json();
       const map = {};
       (Array.isArray(data) ? data : []).forEach(prod => { map[prod.id] = prod; });
@@ -64,7 +64,7 @@ export default function Cart() {
       return removeItem(item.id);
     }
     if (newQty < 1) return;
-    await fetch(`${CART_SERVICE_URL}/cart/${item.id}`, {
+    await apiCall(`${CART_SERVICE_URL}/cart/${item.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...item, quantity: newQty })
@@ -72,16 +72,16 @@ export default function Cart() {
     reloadCart();
   }
   async function removeItem(cartItemId) {
-    await fetch(`${CART_SERVICE_URL}/cart/${cartItemId}`, { method: "DELETE" });
+    await apiCall(`${CART_SERVICE_URL}/cart/${cartItemId}`, { method: "DELETE" });
     reloadCart();
   }
   async function reloadCart() {
-    const res = await fetch(`${CART_SERVICE_URL}/cart/${username}`);
+    const res = await apiCall(`${CART_SERVICE_URL}/cart/${username}`);
     const data = await res.json();
     setCartItems(Array.isArray(data) ? data : []);
   }
   async function handleClearCart() {
-    await fetch(`${CART_SERVICE_URL}/cart/clear/${username}`, { method: "DELETE" });
+    await apiCall(`${CART_SERVICE_URL}/cart/clear/${username}`, { method: "DELETE" });
     setCartItems([]);
   }
   const deliveryCost = summary.count === 0 ? 0 : 14.0;

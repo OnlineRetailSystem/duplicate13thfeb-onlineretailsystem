@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FiShoppingCart, FiPlus, FiMinus } from "react-icons/fi";
 import phoneImg from "../../assets/phone.webp";
 import "./ProductDetails.css";
-import { PRODUCT_SERVICE_URL, CART_SERVICE_URL } from "../../config/api.config.js";
+import { PRODUCT_SERVICE_URL, CART_SERVICE_URL, apiCall } from "../../config/api.config.js";
 function getUsername() {
   return localStorage.getItem("username");
 }
@@ -18,7 +18,7 @@ export default function ProductDetails({ productId }) {
   useEffect(() => {
     async function fetchProduct() {
       try {
-        const res = await fetch(`${PRODUCT_SERVICE_URL}/products`);
+        const res = await apiCall(`${PRODUCT_SERVICE_URL}/products`);
         const data = await res.json();
         const prodArr = Array.isArray(data) ? data : [data];
         const found = prodArr.find((p) => String(p.id) === String(productId));
@@ -39,7 +39,7 @@ export default function ProductDetails({ productId }) {
     async function fetchCart() {
       setCartLoading(true);
       try {
-        const res = await fetch(`${CART_SERVICE_URL}/cart/${username}`, { method: "GET" });
+        const res = await apiCall(`${CART_SERVICE_URL}/cart/${username}`, { method: "GET" });
         if (!res.ok) { setCartItem(null); return; }
         const cartArr = await res.json();
         const item = Array.isArray(cartArr) ? cartArr.find(i => String(i.productId) === String(productId)) : null;
@@ -60,13 +60,13 @@ export default function ProductDetails({ productId }) {
     }
     setCartLoading(true);
     try {
-      await fetch(`${CART_SERVICE_URL}/cart/add`, {
+      await apiCall(`${CART_SERVICE_URL}/cart/add`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, productId, quantity: 1 })
       });
       // Refetch cart item
-      const res = await fetch(`${CART_SERVICE_URL}/cart/${username}`);
+      const res = await apiCall(`${CART_SERVICE_URL}/cart/${username}`);
       const cartArr = await res.json();
       const item = Array.isArray(cartArr) ? cartArr.find(i => String(i.productId) === String(productId)) : null;
       setCartItem(item || null);
@@ -82,7 +82,7 @@ export default function ProductDetails({ productId }) {
       // Remove
       setCartLoading(true);
       try {
-        await fetch(`${CART_SERVICE_URL}/cart/${cartItem.id}`, { method: "DELETE" });
+        await apiCall(`${CART_SERVICE_URL}/cart/${cartItem.id}`, { method: "DELETE" });
         setCartItem(null);
       } finally {
         setCartLoading(false);
@@ -92,7 +92,7 @@ export default function ProductDetails({ productId }) {
     if (newQty < 1) return;
     setCartLoading(true);
     try {
-      await fetch(`${CART_SERVICE_URL}/cart/${cartItem.id}`, {
+      await apiCall(`${CART_SERVICE_URL}/cart/${cartItem.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...cartItem, quantity: newQty })

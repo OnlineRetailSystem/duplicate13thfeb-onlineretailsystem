@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FiTrash2, FiMoreHorizontal, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import "./AdminOrders.css";
-import { ORDER_SERVICE_URL, PRODUCT_SERVICE_URL } from "../../config/api.config.js";
+import { ORDER_SERVICE_URL, PRODUCT_SERVICE_URL, apiCall } from "../../config/api.config.js";
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
@@ -17,7 +17,7 @@ export default function AdminOrders() {
     async function fetchOrders() {
       try {
         setLoading(true);
-        const res = await fetch(`${ORDER_SERVICE_URL}/orders`);
+        const res = await apiCall(`${ORDER_SERVICE_URL}/orders`);
         if (!res.ok) throw new Error("Failed to load orders");
         const data = await res.json();
         const ordersArr = Array.isArray(data) ? data : [data];
@@ -34,7 +34,7 @@ export default function AdminOrders() {
           ...new Set(normalizedOrders.map(order => order.productId))
         ];
         const productFetches = productIds.map(async (pid) => {
-          const resp = await fetch(`${PRODUCT_SERVICE_URL}/products/${pid}`);
+          const resp = await apiCall(`${PRODUCT_SERVICE_URL}/products/${pid}`);
           if (!resp.ok) throw new Error("Failed fetching product " + pid);
           const productData = await resp.json();
           return { pid, productData };
@@ -58,7 +58,7 @@ export default function AdminOrders() {
   async function handleDelete(orderId) {
     if (!window.confirm("Delete this order?")) return;
     try {
-      const res = await fetch(`${ORDER_SERVICE_URL}/orders/${orderId}`, {
+      const res = await apiCall(`${ORDER_SERVICE_URL}/orders/${orderId}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Failed to delete");
@@ -75,7 +75,7 @@ export default function AdminOrders() {
 
   async function handleStatusChange(orderId, newStatus) {
     try {
-      const res = await fetch(`${ORDER_SERVICE_URL}/orders/${orderId}`, {
+      const res = await apiCall(`${ORDER_SERVICE_URL}/orders/${orderId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderStatus: newStatus }),
