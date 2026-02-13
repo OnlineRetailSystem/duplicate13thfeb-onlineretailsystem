@@ -21,7 +21,7 @@ export default function EditProduct() {
     async function fetchProduct() {
       setLoading(true);
       try {
-        const res = await fetch(`${PRODUCT_SERVICE_URL}/products/${productId}`, {
+        const res = await apiCall(`${PRODUCT_SERVICE_URL}/products/${productId}`, {
           method: "GET",
           mode: "cors"
         });

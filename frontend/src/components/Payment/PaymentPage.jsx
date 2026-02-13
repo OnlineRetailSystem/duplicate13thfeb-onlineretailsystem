@@ -2,7 +2,7 @@ import React from 'react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { PAYMENT_SERVICE_URL, CART_SERVICE_URL, ORDER_SERVICE_URL } from '../../config/api.config';
+import { PAYMENT_SERVICE_URL, CART_SERVICE_URL, ORDER_SERVICE_URL, apiCall } from '../../config/api.config';
 
 const stripePromise = loadStripe('pk_test_51SmJq0CkE5IuKGU43e7NeoqSl1REcULTpelkw83vbHF0kKvV0kf8bn4wyA3AXBVnXk5LuOwnzKiurXq5XqTknc8I007lDgvw1r');
 
@@ -25,7 +25,7 @@ function CheckoutForm() {
     setMessage('');
     try {
       // Step 1. Create PaymentIntent via API Gateway
-      const response = await fetch(`${PAYMENT_SERVICE_URL}/payments/create`, {
+      const response = await apiCall(`${PAYMENT_SERVICE_URL}/payments/create`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount: amountInCents }),
@@ -57,11 +57,11 @@ function CheckoutForm() {
         const username = getUsername();
         if (username) {
           // 3a. Fetch the cart for this user via API Gateway
-          const cartRes = await fetch(`${CART_SERVICE_URL}/cart/${username}`);
+          const cartRes = await apiCall(`${CART_SERVICE_URL}/cart/${username}`);
           const cartArr = await cartRes.json();
           // 3b. For each cart item, place an order via API Gateway
           for (const cartItem of cartArr) {
-            await fetch(`${ORDER_SERVICE_URL}/orders`, {
+            await apiCall(`${ORDER_SERVICE_URL}/orders`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -73,7 +73,7 @@ function CheckoutForm() {
             });
           }
           // 4. Clear Cart via API Gateway
-          await fetch(`${CART_SERVICE_URL}/cart/clear/${username}`, { method: "DELETE" });
+          await apiCall(`${CART_SERVICE_URL}/cart/clear/${username}`, { method: "DELETE" });
           // 5. Redirect to dashboard after a pause
           setTimeout(() => navigate('/dashboard'), 2000);
         }

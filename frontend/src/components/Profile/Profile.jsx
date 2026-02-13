@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import avatarSvg from "../../assets/avatar.png";
 import "../Profile/Profile.css";
-import { AUTH_SERVICE_URL } from "../../config/api.config.js";
+import { AUTH_SERVICE_URL, apiCall } from "../../config/api.config.js";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
@@ -12,13 +12,13 @@ export default function Profile() {
   useEffect(() => {
     const username = localStorage.getItem("username");
     const password = localStorage.getItem("password");
-    if (!username || !password) { setLoading(false); return; }
+    if (!username) { setLoading(false); return; }
     async function fetchUser() {
       try {
-        const basicAuth = 'Basic ' + btoa(`${username}:${password}`);
-        const res = await fetch(`${AUTH_SERVICE_URL}/user/${username}`, {
-          headers: { 'Authorization': basicAuth }
-        });
+        const requestOptions = password
+          ? { headers: { Authorization: 'Basic ' + btoa(`${username}:${password}`) } }
+          : {};
+        const res = await apiCall(`${AUTH_SERVICE_URL}/user/${username}`, requestOptions);
         if (!res.ok) throw new Error("Unauthorized or not found");
         const data = await res.json();
         setUser(data);

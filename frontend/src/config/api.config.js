@@ -81,6 +81,11 @@ export const apiCall = async (url, options = {}) => {
   }
 };
 
+// Fetch wrapper that always attaches auth headers for protected gateway routes
+export const authFetch = async (url, options = {}) => {
+  return apiCall(url, options);
+};
+
 // Log configuration in development
 if (import.meta.env.DEV) {
   console.log('API Configuration:', config);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import phoneImg from "../../assets/phone.webp";
 import "../OrderHistory/OrderHistory.css";
-import { ORDER_SERVICE_URL, PRODUCT_SERVICE_URL } from "../../config/api.config.js";
+import { ORDER_SERVICE_URL, PRODUCT_SERVICE_URL, apiCall } from "../../config/api.config.js";
 
 // Utility to get username
 function getUsername() {
@@ -30,7 +30,7 @@ export default function OrderHistory() {
       if (!username) return setLoading(false);
 
       // 1. Fetch all orders from the correct API (8083)
-      const orderRes = await fetch(`${ORDER_SERVICE_URL}/orders`);
+      const orderRes = await apiCall(`${ORDER_SERVICE_URL}/orders`);
       const orderData = await orderRes.json();
 
       // 2. Filter orders by username
@@ -42,7 +42,7 @@ export default function OrderHistory() {
       // 3. Fetch all product details for those orders (for names, etc)
       const productIds = [...new Set(userOrders.map(o => o.productId))];
       if (productIds.length > 0) {
-        const prodRes = await fetch(`${PRODUCT_SERVICE_URL}/products`);
+        const prodRes = await apiCall(`${PRODUCT_SERVICE_URL}/products`);
         const prodData = await prodRes.json();
         const map = {};
         (Array.isArray(prodData) ? prodData : []).forEach(prod => { map[prod.id] = prod; });
